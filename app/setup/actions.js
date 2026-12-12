@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { pool } from '@/lib/db';
 import { setupDatabase } from '@/lib/setup.mjs';
+import { explainDbError } from '@/lib/dbcheck';
 
 // One-time setup: creates tables, adds the products and the owner login.
 // Works only when SETUP_KEY is set on the server AND no admin exists yet.
@@ -23,7 +24,13 @@ export async function runSetup(_prev, fd) {
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) return { ok: false, message: 'Username: 3–32 letters or numbers, no spaces' };
   if (password.length < 8) return { ok: false, message: 'Password must be at least 8 characters' };
 
-  const client = await pool().connect();
+  let client;
+  try {
+    client = await pool().connect();
+  } catch (e) {
+    console.error('Setup: DB connect failed', e);
+    return { ok: false, message: explainDbError(e) };
+  }
   try {
     const exists = await client.query(`select to_regclass('public.admins') as t`);
     if (exists.rows[0].t) {
@@ -32,6 +39,9 @@ export async function runSetup(_prev, fd) {
     }
     await setupDatabase(client, process.cwd());
     await client.query(`insert into admins(username, name, password_hash, role) values ($1,$2,$3,'owner')`, [username, name, await bcrypt.hash(password, 12)]);
+  } catch (e) {
+    console.error('Setup failed', e);
+    return { ok: false, message: explainDbError(e) };
   } finally {
     client.release();
   }
