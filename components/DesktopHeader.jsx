@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCart } from './CartProvider';
-import { LogoMark, CartIcon, ChatIcon } from './icons';
+import { LogoMark, CartIcon, ChatIcon, UserIcon } from './icons';
 
 // Top menu for laptops/desktops. Phones use the bottom bar instead.
 export default function DesktopHeader({ whatsapp }) {
@@ -22,6 +22,7 @@ export default function DesktopHeader({ whatsapp }) {
         <nav className="flex items-center gap-1">
           <Link href="/" className={link('/', path === '/')}>Shop</Link>
           <Link href="/orders" className={link('/orders', path.startsWith('/orders') || path.startsWith('/track'))}>My orders</Link>
+          <Link href="/account" className={`${link('/account', path.startsWith('/account'))} gap-2`}><UserIcon width={18} height={18} />Account</Link>
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className={`${link('', false)} gap-2`}><ChatIcon width={18} height={18} />WhatsApp</a>
           <Link href="/cart" className="ml-2 h-11 px-4 rounded-xl bg-brand-gold text-brand-dark font-bold flex items-center gap-2">
             <CartIcon width={20} height={20} />Cart{count > 0 && <span className="min-w-6 h-6 px-1.5 rounded-full bg-brand text-brand-cream text-xs flex items-center justify-center">{count}</span>}

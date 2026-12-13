@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { placeOrder, OrderError } from '@/lib/orders';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
+import { getCustomer } from '@/lib/customer';
 
 export async function POST(req) {
   const ip = await clientIp(await headers());
@@ -10,7 +11,8 @@ export async function POST(req) {
   let body;
   try { body = await req.json(); } catch { return Response.json({ error: 'Invalid request' }, { status: 400 }); }
   try {
-    const { order } = await placeOrder(body || {});
+    const account = await getCustomer().catch(() => null);
+    const { order } = await placeOrder(body || {}, account);
     return Response.json({ code: order.code, token: order.access_token });
   } catch (e) {
     if (e instanceof OrderError) return Response.json({ error: e.message, fields: e.fields, priceChanged: !!e.priceChanged }, { status: 400 });

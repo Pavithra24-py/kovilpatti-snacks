@@ -9,7 +9,7 @@ import { rupees, dateTime } from '@/lib/format';
 
 const tone = (s) => s === 'delivered' ? 'bg-[#E6F2E8] text-[#1F6B35]' : s === 'cancelled' ? 'bg-[#F6E3E3] text-brand' : 'bg-[#FFF3D6] text-[#7A4A00]';
 
-export default function OrdersClient() {
+export default function OrdersClient({ accountOrders = [], loggedIn = false }) {
   const router = useRouter();
   const [orders, setOrders] = useState(null);
   const [code, setCode] = useState('');
@@ -18,10 +18,12 @@ export default function OrdersClient() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const mine = loadMyOrders();
+    const seen = new Set();
+    const mine = [...accountOrders, ...loadMyOrders()].filter((o) => !seen.has(o.code) && seen.add(o.code));
     if (!mine.length) { setOrders([]); return; }
     fetch('/api/orders/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orders: mine }) })
       .then((r) => r.json()).then((d) => setOrders(d.orders || [])).catch(() => setOrders([]));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function find(e) {
@@ -56,13 +58,14 @@ export default function OrdersClient() {
         {orders && orders.length === 0 && (
           <div className="card p-5 text-center flex flex-col gap-2">
             <p className="font-bold">No orders on this phone yet</p>
-            <p className="text-sm text-brand-muted">Orders you place here will show up automatically.</p>
+            <p className="text-sm text-brand-muted">{loggedIn ? 'Orders you place will show up here.' : 'Orders you place on this phone show up here. Log in to see your orders on any phone.'}</p>
             <Link href="/" className="btn-primary h-11 mt-1">Start shopping</Link>
           </div>
         )}
         {current.length > 0 && <section className="flex flex-col gap-2"><h2 className="font-bold">Current</h2>{current.map((o) => <Card key={o.code} o={o} />)}</section>}
         {past.length > 0 && <section className="flex flex-col gap-2"><h2 className="font-bold">Past orders</h2>{past.map((o) => <Card key={o.code} o={o} />)}</section>}
 
+        {!loggedIn && <Link href="/account?next=/orders" className="card px-4 py-3 text-sm font-semibold text-brand">Log in or create an account to see all your orders on any phone →</Link>}
         <form onSubmit={find} className="card p-4 flex flex-col gap-3">
           <h2 className="font-bold">Ordered from another phone?</h2>
           <label className="label">Order ID<input className="input uppercase" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KS-1001" required /></label>

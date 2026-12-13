@@ -84,7 +84,7 @@ export default function CartClient({ fee, freeAbove }) {
 
         <div className="card px-4 py-3.5 flex flex-col gap-2.5 text-sm">
           <span className="text-[15px] font-bold">Bill details</span>
-          <div className="flex justify-between"><span className="text-brand-muted">Items ({count} packets · {weight(grams)})</span><span>{rupees(subtotal)}</span></div>
+          <div className="flex justify-between"><span className="text-brand-muted">Items ({count} {count === 1 ? "packet" : "packets"} · {weight(grams)})</span><span>{rupees(subtotal)}</span></div>
           <div className="flex justify-between"><span className="text-brand-muted">Delivery</span><span>{delivery ? rupees(delivery) : 'Free'}</span></div>
           <div className="h-px bg-[#F0E4CF]" />
           <div className="flex justify-between text-[17px] font-extrabold"><span>To pay</span><span>{rupees(total)}</span></div>

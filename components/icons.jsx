@@ -12,6 +12,8 @@ export const CheckIcon = (p) => (<svg viewBox="0 0 24 24" width="24" height="24"
 export const ClockIcon = (p) => (<svg viewBox="0 0 24 24" width="24" height="24" {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>);
 export const PhoneIcon = (p) => (<svg viewBox="0 0 24 24" width="20" height="20" {...base} {...p}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>);
 
+export const UserIcon = (p) => (<svg viewBox="0 0 24 24" width="22" height="22" {...base} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>);
+
 export function LogoMark({ size = 40, bg = '#E8B33C', fg = '#7A1515' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">

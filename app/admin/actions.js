@@ -313,6 +313,16 @@ export async function saveOwnerAlert(_prev, fd) {
   }
 }
 
+export async function resetCustomerPassword(_prev, fd) {
+  await requireAdmin();
+  const id = int(fd, 'id');
+  const password = String(fd.get('password') ?? '');
+  if (password.length < 6) return fail('Password must be at least 6 characters');
+  const r = await one('update customers set password_hash = $2 where id = $1 and password_hash is not null returning phone', [id, await bcrypt.hash(password, 12)]);
+  if (!r) return fail('Customer account not found');
+  return done(`Done. Tell the customer to log in with this password and change it in My account.`);
+}
+
 export async function addAdmin(_prev, fd) {
   const admin = await requireAdmin();
   if (admin.role !== 'owner') return fail('Only the owner can add staff');

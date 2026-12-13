@@ -165,3 +165,17 @@ create table if not exists rate_limits (
   count int not null,
   window_start timestamptz not null
 );
+
+-- Customer accounts (also added automatically to older databases by lib/customer.js)
+alter table customers add column if not exists password_hash text;
+create table if not exists customer_addresses (
+  id serial primary key,
+  customer_id int not null references customers(id) on delete cascade,
+  label text not null default 'Home',
+  address_line text not null,
+  area text not null,
+  pincode text not null,
+  is_default boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists customer_addresses_customer_idx on customer_addresses(customer_id);
