@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageHeader } from '../cart/CartClient';
 import { loadMyOrders, rememberOrder } from '@/lib/myorders';
-import { statusLabel } from '@/lib/status';
+import { customerLabel } from '@/lib/status';
 import { rupees, dateTime } from '@/lib/format';
 
 const tone = (s) => s === 'delivered' ? 'bg-[#E6F2E8] text-[#1F6B35]' : s === 'cancelled' ? 'bg-[#F6E3E3] text-brand' : 'bg-[#FFF3D6] text-[#7A4A00]';
@@ -44,7 +44,7 @@ export default function OrdersClient() {
         <span className="text-[13px] text-brand-muted truncate">{o.items.map((i) => i.name).join(', ')} · {o.totalPackets} packets</span>
         <span className="text-xs text-brand-muted">{dateTime(o.createdAt)}</span>
       </div>
-      <span className={`chip shrink-0 ${tone(o.status)}`}>{statusLabel(o.status)}</span>
+      <span className={`chip shrink-0 ${tone(o.status)}`}>{customerLabel(o.status)}</span>
     </Link>
   );
 

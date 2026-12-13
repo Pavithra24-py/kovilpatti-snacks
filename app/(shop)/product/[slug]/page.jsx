@@ -30,7 +30,6 @@ export default async function ProductPage({ params }) {
             {p.inStock
               ? <span className="chip bg-[#E6F2E8] text-[#1F6B35]">In stock</span>
               : <span className="chip bg-[#F6E3E3] text-brand">Out of stock</span>}
-            <span className="text-xs text-brand-muted">Sourced from Kovilpatti makers</span>
           </div>
           <h1 className="text-[28px] md:text-[40px] font-extrabold leading-tight">{p.name}</h1>
           {p.description && <p className="text-[15px] leading-relaxed text-[#4A3426] whitespace-pre-line">{p.description}</p>}

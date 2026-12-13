@@ -117,12 +117,12 @@ export async function createSupplierOrder(_prev, fd) {
     await db.query('update orders set supplier_order_id = $1 where id = any($2::int[])', [s.id, ids]);
     for (const id of ids) {
       const r = await setOrderStatus(id, 'supplier_ordered', { by: admin.username, db });
-      if (r.changed) changed.push(r.order);
+      if (r.changed) changed.push({ ...r.order, prev: r.prev });
     }
     return s;
   }).catch((e) => { if (e instanceof OrderError) return { error: e.message }; throw e; });
   if (so.error) return fail(so.error);
-  for (const o of changed) await notifyStatusChange(o, 'supplier_ordered', '');
+  for (const o of changed) await notifyStatusChange(o, 'supplier_ordered', '', o.prev);
   redirect(`/admin/supplier/${so.id}`);
 }
 
@@ -161,11 +161,11 @@ export async function updateSupplierOrder(_prev, fd) {
       for (const o of os) {
         if (o.status === target) continue;
         const r = await setOrderStatus(o.id, target, { by: admin.username, db });
-        if (r.changed) changed.push(r.order);
+        if (r.changed) changed.push({ ...r.order, prev: r.prev });
       }
     }
   });
-  for (const o of changed) await notifyStatusChange(o, o.status, '');
+  for (const o of changed) await notifyStatusChange(o, o.status, '', o.prev);
   revalidatePath(`/admin/supplier/${id}`);
   return done(changed.length ? `Saved · ${changed.length} customer orders moved to the next status` : 'Saved');
 }

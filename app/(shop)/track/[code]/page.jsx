@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { getOrderForCustomer, getOrderItems, getOrderHistory } from '@/lib/orders';
 import { getSettings } from '@/lib/settings';
-import { STATUSES, statusLabel, statusIndex } from '@/lib/status';
+import { CUSTOMER_STEPS, customerStepIndex, customerStepKey, customerCanCancel } from '@/lib/status';
 import { waLink, orderToShopText } from '@/lib/notify';
 import { rupees, weight, dateTime } from '@/lib/format';
 import { CheckIcon, ClockIcon, ChatIcon } from '@/components/icons';
 import { PageHeader } from '../../cart/CartClient';
 import Remember from './Remember';
+import CancelOrder from './CancelOrder';
 
 export const metadata = { title: 'Your order', robots: { index: false } };
 
@@ -28,8 +29,10 @@ export default async function TrackPage({ params, searchParams }) {
   }
   const [items, history, s] = await Promise.all([getOrderItems(o.id), getOrderHistory(o.id), getSettings()]);
   const isNew = sp.new === '1';
-  const when = Object.fromEntries(history.map((h) => [h.status, h]));
-  const cur = statusIndex(o.status);
+  // Earliest time each customer step was reached (supplier steps count as "Preparing your order").
+  const when = {};
+  for (const h of history) { const k = customerStepKey(h.status); if (!when[k]) when[k] = h; }
+  const cur = customerStepIndex(o.status);
   const cancelled = o.status === 'cancelled';
   const upiLink = s.upiId ? `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.upiName)}&am=${o.total}&cu=INR&tn=${encodeURIComponent('Order ' + o.code)}` : null;
 
@@ -76,14 +79,14 @@ export default async function TrackPage({ params, searchParams }) {
           <h2 className="text-base font-bold mb-3">Order status</h2>
           {cancelled ? (
             <div className="flex flex-col gap-1"><span className="font-bold text-brand">Cancelled</span>{when.cancelled?.note && <span className="text-sm text-brand-muted">{when.cancelled.note}</span>}<span className="text-xs text-brand-muted">{when.cancelled && dateTime(when.cancelled.created_at)}</span></div>
-          ) : STATUSES.map((st, i) => {
+          ) : CUSTOMER_STEPS.map((st, i) => {
             const done = i < cur, now = i === cur;
             const h = when[st.key];
             return (
               <div key={st.key} className="flex gap-3 min-h-[50px]">
                 <div className="flex flex-col items-center w-[22px]">
                   <div className={`w-[18px] h-[18px] rounded-full shrink-0 ${done ? 'bg-brand' : now ? 'bg-brand-gold ring-[5px] ring-brand-gold/30' : 'border-2 border-[#D9C6A3] bg-white'}`} />
-                  {i < STATUSES.length - 1 && <div className={`flex-1 w-0.5 ${done ? 'bg-brand' : 'bg-[#E6D6B8]'}`} />}
+                  {i < CUSTOMER_STEPS.length - 1 && <div className={`flex-1 w-0.5 ${done ? 'bg-brand' : 'bg-[#E6D6B8]'}`} />}
                 </div>
                 <div className="flex flex-col pb-3">
                   <span className={done || now ? 'text-[15px] font-bold' : 'text-sm text-[#8A6E58]'}>{st.label}</span>
@@ -94,6 +97,12 @@ export default async function TrackPage({ params, searchParams }) {
             );
           })}
         </div>
+
+        {!cancelled && (
+          customerCanCancel(o)
+            ? <CancelOrder code={o.code} token={o.access_token} />
+            : o.status !== 'delivered' && <p className="text-[13px] text-brand-muted px-1">Want to cancel? Your order is already being prepared, so please <a href={waLink(s.whatsapp, `Hi, I would like to cancel my order ${o.code}.`)} target="_blank" rel="noopener noreferrer" className="text-brand font-semibold underline">message us on WhatsApp</a>.</p>
+        )}
 
         <div className="card p-4 flex flex-col gap-2 text-sm">
           <h2 className="text-base font-bold">Items</h2>
