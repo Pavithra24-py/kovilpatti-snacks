@@ -12,7 +12,7 @@ export function deliveryFor(subtotal, fee, freeAbove) {
 
 export function PageHeader({ title, back = '/', extra }) {
   return (
-    <header className="sticky top-0 z-20 h-16 flex items-center gap-2.5 px-3 bg-white border-b border-brand-line">
+    <header className="sticky top-0 md:top-[72px] z-20 h-16 flex items-center gap-2.5 px-3 bg-white border-b border-brand-line md:rounded-2xl md:border">
       <Link href={back} aria-label="Back" className="w-11 h-11 flex items-center justify-center"><BackIcon /></Link>
       <h1 className="text-[19px] font-bold">{title}</h1>
       {extra && <span className="text-sm text-brand-muted">{extra}</span>}
@@ -28,7 +28,7 @@ export default function CartClient({ fee, freeAbove }) {
 
   if (ready && !items.length) {
     return (
-      <div>
+      <div className="md:max-w-2xl md:mx-auto md:pt-6">
         <PageHeader title="Your cart" />
         <div className="px-6 py-16 flex flex-col items-center gap-4 text-center">
           <p className="text-lg font-bold">Your cart is empty</p>
@@ -40,7 +40,7 @@ export default function CartClient({ fee, freeAbove }) {
   }
 
   return (
-    <div className="pb-28">
+    <div className="pb-28 md:max-w-2xl md:mx-auto md:pt-6">
       <PageHeader title="Your cart" extra={`${items.length} ${items.length === 1 ? 'item' : 'items'} · ${count} packets`} />
       <div className="p-4 flex flex-col gap-3.5">
         {freeAbove > 0 && subtotal > 0 && (
@@ -91,8 +91,8 @@ export default function CartClient({ fee, freeAbove }) {
         </div>
       </div>
 
-      <div className="fixed bottom-[68px] inset-x-0 z-20">
-        <div className="mx-auto max-w-md bg-white border-t border-brand-line px-4 py-3">
+      <div className="fixed bottom-[68px] md:bottom-0 inset-x-0 z-20">
+        <div className="mx-auto max-w-md md:max-w-2xl bg-white border-t border-brand-line px-4 py-3">
           {hasUnavailable
             ? <div className="h-[54px] rounded-2xl bg-[#F6E3E3] text-brand font-semibold flex items-center justify-center text-sm px-3 text-center">Remove out-of-stock items to continue</div>
             : <Link href="/checkout" className="h-[54px] rounded-2xl bg-brand text-brand-cream flex items-center justify-between px-5"><span className="text-[17px] font-extrabold">{rupees(total)}</span><span className="text-base font-bold">Proceed to checkout →</span></Link>}

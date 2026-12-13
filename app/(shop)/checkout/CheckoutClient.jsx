@@ -64,7 +64,7 @@ export default function CheckoutClient({ fee, freeAbove, area, upiEnabled }) {
   }
 
   return (
-    <div className="pb-28">
+    <div className="pb-28 md:max-w-2xl md:mx-auto md:pt-6">
       <PageHeader title="Checkout" back="/cart" />
       <form id="checkout" onSubmit={submit} className="p-4 flex flex-col gap-3.5" noValidate>
         <section className="card p-4 flex flex-col gap-3">
@@ -108,8 +108,8 @@ export default function CheckoutClient({ fee, freeAbove, area, upiEnabled }) {
         {msg && <div role="alert" className="rounded-xl bg-[#F6E3E3] text-brand-dark px-4 py-3 text-sm font-medium">{msg}</div>}
       </form>
 
-      <div className="fixed bottom-[68px] inset-x-0 z-20">
-        <div className="mx-auto max-w-md bg-white border-t border-brand-line px-4 py-3">
+      <div className="fixed bottom-[68px] md:bottom-0 inset-x-0 z-20">
+        <div className="mx-auto max-w-md md:max-w-2xl bg-white border-t border-brand-line px-4 py-3">
           <button type="submit" form="checkout" disabled={busy || !items.length} className="w-full h-[54px] rounded-2xl bg-brand text-brand-cream flex items-center justify-between px-5 disabled:opacity-60">
             <span className="text-[17px] font-extrabold">{rupees(total)}</span><span className="text-base font-bold">{busy ? 'Placing order…' : 'Place order'}</span>
           </button>

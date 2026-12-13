@@ -6,7 +6,7 @@ export const metadata = { title: 'Privacy' };
 export default async function Privacy() {
   const s = await getSettings();
   return (
-    <div>
+    <div className="md:max-w-2xl md:mx-auto md:pt-6">
       <PageHeader title="Privacy" />
       <div className="p-5 flex flex-col gap-3 text-[15px] leading-relaxed text-[#4A3426]">
         <p><b>{s.shopName}</b> collects only what we need to deliver your order: your name, mobile number, delivery address, optional email, and the items you order.</p>

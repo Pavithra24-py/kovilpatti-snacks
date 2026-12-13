@@ -16,7 +16,7 @@ export default async function TrackPage({ params, searchParams }) {
   const o = await getOrderForCustomer(code, sp.t);
   if (!o) {
     return (
-      <div>
+      <div className="md:max-w-2xl md:mx-auto md:pt-6">
         <PageHeader title="Order" back="/orders" />
         <div className="p-6 text-center flex flex-col gap-3 items-center">
           <p className="font-bold text-lg">We couldn't open this order</p>
@@ -34,10 +34,10 @@ export default async function TrackPage({ params, searchParams }) {
   const upiLink = s.upiId ? `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.upiName)}&am=${o.total}&cu=INR&tn=${encodeURIComponent('Order ' + o.code)}` : null;
 
   return (
-    <div>
+    <div className="md:max-w-2xl md:mx-auto md:pt-6">
       <Remember code={o.code} token={o.access_token} />
       {isNew ? (
-        <div className="bg-brand px-6 pt-10 pb-14 flex flex-col items-center gap-3 text-center rounded-b-[32px]">
+        <div className="bg-brand px-6 pt-10 pb-14 flex flex-col items-center gap-3 text-center rounded-b-[32px] md:rounded-[32px]">
           <div className="w-[72px] h-[72px] rounded-full bg-brand-gold flex items-center justify-center text-brand-dark"><CheckIcon width={38} height={38} /></div>
           <h1 className="text-[26px] font-extrabold text-brand-cream">Order received!</h1>
           <p className="text-[15px] text-[#F3D9A4] leading-relaxed">Thank you, {o.customer_name}. Your order ID is <b className="text-brand-cream">{o.code}</b>.</p>

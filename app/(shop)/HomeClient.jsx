@@ -11,8 +11,8 @@ function Row({ title, items }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="px-[18px] text-xl font-bold">{title}</h2>
-      <div className="flex gap-3 overflow-x-auto no-scrollbar px-[18px] pb-1 snap-x">
-        {items.map((p) => <div key={p.id} className="w-[160px] shrink-0 snap-start"><ProductCard p={p} /></div>)}
+      <div className="flex gap-3 overflow-x-auto no-scrollbar px-[18px] pb-1 snap-x md:grid md:grid-cols-4 lg:grid-cols-5 md:overflow-visible">
+        {items.map((p) => <div key={p.id} className="w-[160px] shrink-0 snap-start md:w-auto"><ProductCard p={p} /></div>)}
       </div>
     </section>
   );
@@ -32,8 +32,8 @@ export default function HomeClient({ products, settings, offer }) {
 
   return (
     <div>
-      <header className="bg-brand px-[18px] pt-4 pb-5 flex flex-col gap-3.5 rounded-b-3xl">
-        <div className="flex items-center justify-between">
+      <header className="bg-brand px-[18px] pt-4 pb-5 md:px-8 md:py-8 md:mt-5 md:mx-[18px] flex flex-col gap-3.5 rounded-b-3xl md:rounded-3xl">
+        <div className="flex items-center justify-between md:hidden">
           <div className="flex items-center gap-2.5">
             <LogoMark size={40} />
             <div className="flex flex-col leading-none">
@@ -57,13 +57,13 @@ export default function HomeClient({ products, settings, offer }) {
       <div className="py-[18px] flex flex-col gap-6">
         {!filtering && featured && (
           <div className="px-[18px] flex flex-col gap-3">
-            <Link href={`/product/${featured.slug}`} className="flex items-center rounded-[22px] overflow-hidden h-[150px] bg-gradient-to-r from-brand-gold to-[#F3C861]">
-              <div className="flex-1 pl-5 pr-2 flex flex-col gap-2">
+            <Link href={`/product/${featured.slug}`} className="flex items-center rounded-[22px] overflow-hidden h-[150px] md:h-[300px] bg-gradient-to-r from-brand-gold to-[#F3C861]">
+              <div className="flex-1 pl-5 pr-2 md:pl-12 flex flex-col gap-2 md:gap-4">
                 <span className="text-[11px] font-bold text-brand tracking-[2px]">FROM KOVILPATTI</span>
-                <span className="text-xl font-extrabold text-[#3D0A0C] leading-tight">{featured.name}, the real taste</span>
+                <span className="text-xl md:text-5xl font-extrabold text-[#3D0A0C] leading-tight">{featured.name}, the real taste</span>
                 {fv && <span className="self-start bg-brand text-brand-cream text-[13px] font-semibold px-3.5 py-1.5 rounded-full">Order now · {rupees(fv.price)}</span>}
               </div>
-              {featured.image && <img src={featured.image} alt="" className="w-[150px] h-[150px] object-cover" />}
+              {featured.image && <img src={featured.image} alt="" className="w-[150px] h-[150px] md:w-[300px] md:h-[300px] object-cover" />}
             </Link>
             {offer && <div className="rounded-2xl bg-brand-dark text-brand-cream px-4 py-3 text-sm font-semibold">{offer}</div>}
             {settings.freeAbove > 0 && (
@@ -85,7 +85,7 @@ export default function HomeClient({ products, settings, offer }) {
           <section className="px-[18px] flex flex-col gap-3">
             <h2 className="text-xl font-bold">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}</h2>
             {filtered.length === 0 && <p className="text-brand-muted">Nothing matches "{q}". Try another name.</p>}
-            <div className="grid grid-cols-2 gap-3">{filtered.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">{filtered.map((p) => <ProductCard key={p.id} p={p} />)}</div>
           </section>
         ) : (
           <>
@@ -93,12 +93,12 @@ export default function HomeClient({ products, settings, offer }) {
             <Row title="New arrivals" items={products.filter((p) => p.isNew)} />
             <section className="px-[18px] flex flex-col gap-3">
               <h2 className="text-xl font-bold">All snacks</h2>
-              <div className="grid grid-cols-2 gap-3">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
             </section>
           </>
         )}
 
-        <section className="mx-[18px] card p-4 flex flex-col gap-3">
+        <section className="mx-[18px] card p-4 flex flex-col gap-3 md:max-w-xl md:self-center md:w-full">
           <h2 className="text-base font-bold">Questions or bulk orders?</h2>
           <div className="grid grid-cols-2 gap-2.5">
             <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn h-12 bg-[#1F6B35] text-white gap-2"><ChatIcon width={20} height={20} />WhatsApp</a>

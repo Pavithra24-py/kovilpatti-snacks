@@ -9,7 +9,7 @@ export default function BottomNav({ whatsapp }) {
   const { count } = useCart();
   const cls = (active) => `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active ? 'text-brand' : 'text-brand-muted'}`;
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-brand-line pb-[env(safe-area-inset-bottom)]">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-brand-line pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-md h-[68px] grid grid-cols-4">
         <Link href="/" className={cls(path === '/')}><HomeIcon />Home</Link>
         <Link href="/orders" className={cls(path.startsWith('/orders') || path.startsWith('/track'))}><ReceiptIcon />My orders</Link>

@@ -29,8 +29,8 @@ export default function ProductBuy({ product }) {
         </div>
       </div>
 
-      <div className="fixed bottom-[68px] inset-x-0 z-20 pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto max-w-md bg-white border-t border-brand-line px-4 py-3 flex gap-3 items-center">
+      <div className="fixed bottom-[68px] inset-x-0 z-20 pb-[env(safe-area-inset-bottom)] md:static md:pb-0">
+        <div className="mx-auto max-w-md md:max-w-none bg-white border-t border-brand-line md:border-0 md:rounded-2xl px-4 py-3 flex gap-3 items-center">
           <div className="flex items-center border-[1.5px] border-[#E0CBA6] rounded-2xl h-[52px]">
             <button type="button" aria-label="Decrease quantity" className="w-11 h-full text-2xl text-brand" onClick={() => { setQty(Math.max(1, qty - 1)); setAdded(false); }}>−</button>
             <span className="w-7 text-center text-[17px] font-bold" aria-live="polite">{qty}</span>

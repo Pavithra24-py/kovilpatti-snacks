@@ -49,7 +49,7 @@ export default function OrdersClient() {
   );
 
   return (
-    <div>
+    <div className="md:max-w-2xl md:mx-auto md:pt-6">
       <PageHeader title="My orders" />
       <div className="p-4 flex flex-col gap-4">
         {orders === null && <p className="text-brand-muted">Loading your orders…</p>}
