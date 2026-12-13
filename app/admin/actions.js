@@ -8,7 +8,7 @@ import { requireAdmin } from '@/lib/auth';
 import { COOKIE, signSession } from '@/lib/session';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
 import { setOrderStatus, OrderError } from '@/lib/orders';
-import { notifyStatusChange } from '@/lib/notify';
+import { notifyStatusChange, sendOwnerWhatsApp } from '@/lib/notify';
 import { STATUS_KEYS, SUPPLIER_STATUSES } from '@/lib/status';
 
 const str = (fd, k, max = 500) => String(fd.get(k) ?? '').trim().slice(0, max);
@@ -289,6 +289,28 @@ export async function saveSettings(_prev, fd) {
   }
   revalidatePath('/', 'layout');
   return done('Settings saved');
+}
+
+export async function saveOwnerAlert(_prev, fd) {
+  const admin = await requireAdmin();
+  if (admin.role !== 'owner') return fail('Only the owner can change this');
+  let phone = str(fd, 'owner_alert_phone', 20).replace(/\D/g, '');
+  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
+  const apikey = str(fd, 'callmebot_apikey', 60).replace(/\s/g, '');
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) return fail('Enter the 10-digit WhatsApp number that activated the alert bot');
+  if (apikey && !/^[A-Za-z0-9_-]{3,60}$/.test(apikey)) return fail('The API key looks incorrect: copy just the number/code the bot sent');
+  for (const [k, v] of [['owner_alert_phone', phone], ['callmebot_apikey', apikey]]) {
+    await query('insert into settings(key, value) values ($1,$2) on conflict (key) do update set value = excluded.value', [k, v]);
+  }
+  if (!phone || !apikey) return done('Saved. WhatsApp alerts are off (fill both boxes to turn them on).');
+  {
+    try {
+      await sendOwnerWhatsApp('Kovilpatti Snacks: WhatsApp order alerts are now ON. You will get a message like this for every new order.');
+      return done('Saved, and a test message was sent. Check WhatsApp (it can take up to a minute).');
+    } catch (e) {
+      return fail('Saved, but the test message failed: ' + String(e.message || e).slice(0, 200));
+    }
+  }
 }
 
 export async function addAdmin(_prev, fd) {

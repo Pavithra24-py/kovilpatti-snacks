@@ -2,7 +2,7 @@ import { query } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { channelStatus } from '@/lib/notify';
 import ActionForm, { Submit } from '@/components/admin/ActionForm';
-import { saveSettings, addAdmin, removeAdmin, changePassword } from '../../actions';
+import { saveSettings, addAdmin, removeAdmin, changePassword, saveOwnerAlert } from '../../actions';
 
 export const metadata = { title: 'Settings' };
 
@@ -49,11 +49,29 @@ export default async function SettingsPage() {
 
       <section className="card p-5 flex flex-col gap-1">
         <h2 className="text-lg font-bold mb-1">Notifications</h2>
-        <Status on>In-app: new orders show on this dashboard with a sound (and phone alert if you turned it on). Customers see live status on their tracking page.</Status>
+        <Status on>Phone / laptop alerts: tap "Get new-order alerts" at the top of the dashboard on each device. A notification arrives for every new order, even when the dashboard is closed.</Status>
+        <Status on={!!(s.owner_alert_phone && s.callmebot_apikey)}>WhatsApp alert to the owner for every new order (set up below).</Status>
         <Status on>WhatsApp buttons: customers can send their order to the shop's WhatsApp, and you can send status updates to customers with one tap. These open WhatsApp with the message ready; you press send.</Status>
         <Status on={ch.email}>Automatic email (order alerts to {ch.ownerEmail || 'owner'}, receipts to customers who gave an email). Needs a Resend account. See DEPLOY.md.</Status>
         <Status on={ch.whatsappApi}>Automatic WhatsApp messages via Meta's WhatsApp Business API. Needs business verification and an approved message template. See DEPLOY.md.</Status>
       </section>
+
+      {owner && (
+        <section className="card p-5 flex flex-col gap-3">
+          <h2 className="text-lg font-bold">WhatsApp alert for every new order</h2>
+          <ol className="text-sm text-[#4A3426] list-decimal pl-5 flex flex-col gap-1">
+            <li>On the phone that should get alerts, open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener noreferrer" className="text-brand underline">CallMeBot's WhatsApp page</a> and save the bot's phone number shown there in Contacts.</li>
+            <li>From that phone's WhatsApp, send the bot this exact message: <b>I allow callmebot to send me messages</b></li>
+            <li>The bot replies with an <b>APIKEY</b>. Enter it below with that phone's number and press Save: a test message is sent straight away.</li>
+          </ol>
+          <ActionForm action={saveOwnerAlert} className="grid sm:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+            <label className="label">WhatsApp number for alerts<input name="owner_alert_phone" defaultValue={s.owner_alert_phone || ''} className="input" inputMode="numeric" placeholder="10-digit number" /></label>
+            <label className="label">APIKEY from the bot<input name="callmebot_apikey" defaultValue={s.callmebot_apikey || ''} className="input" autoComplete="off" /></label>
+            <Submit className="btn-primary h-12 px-4" pending="Sending test…">Save &amp; test</Submit>
+          </ActionForm>
+          <p className="text-xs text-brand-muted">CallMeBot is a free third-party service that sends a message to your own WhatsApp. Its free version is meant for personal use and has no delivery guarantee, so also turn on phone alerts (button at the top of the dashboard) as a backup.</p>
+        </section>
+      )}
 
       {owner && (
         <section className="card p-5 flex flex-col gap-3">
