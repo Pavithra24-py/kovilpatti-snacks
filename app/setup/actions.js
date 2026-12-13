@@ -47,3 +47,26 @@ export async function runSetup(_prev, fd) {
   }
   return { ok: true, message: `All set! Products added and login "${username}" created. Now open /admin/login. You can remove SETUP_KEY from Vercel.` };
 }
+
+// Reset an existing login's password. Needs the SETUP_KEY, so only the shop owner can do it.
+export async function resetPassword(_prev, fd) {
+  const key = process.env.SETUP_KEY || '';
+  const given = String(fd.get('key') || '');
+  if (key.length < 12) return { ok: false, message: 'SETUP_KEY is not set on the server (min 12 characters). Add it in Netlify, then try again after the next deploy.' };
+  const a = crypto.createHash('sha256').update(key).digest();
+  const b = crypto.createHash('sha256').update(given).digest();
+  if (!crypto.timingSafeEqual(a, b)) {
+    await new Promise((r) => setTimeout(r, 1500));
+    return { ok: false, message: 'Setup key is wrong' };
+  }
+  const username = String(fd.get('username') || '').trim().toLowerCase();
+  const password = String(fd.get('password') || '');
+  if (password.length < 8) return { ok: false, message: 'New password must be at least 8 characters' };
+  try {
+    const r = await pool().query('update admins set password_hash = $2 where username = $1 returning username', [username, await bcrypt.hash(password, 12)]);
+    if (!r.rowCount) return { ok: false, message: `No login called "${username}" was found` };
+  } catch (e) {
+    return { ok: false, message: explainDbError(e) };
+  }
+  return { ok: true, message: `Password changed for "${username}". Sign in at /admin/login. You can remove SETUP_KEY from Netlify afterwards.` };
+}
